@@ -3,12 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Installs the ports as a user does, from the last commit of this registry,
-# builds the programs in test/ with them and checks their backtraces. Changes
-# that are not committed are not tested.
+# Installs every port as a user does, from the last commit of this registry,
+# builds the project in test/<port>/ with it, runs the program app and compares
+# its output with expected.txt. Ports that are not committed are not tested.
 #
 # Usage: VCPKG_ROOT=<vcpkg> .github/scripts/test-ports.sh <triplet> [<cmake option>...]
-#        RUN=no builds the programs only, for another system.
 
 set -euo pipefail
 
@@ -18,32 +17,38 @@ shift
 native() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
 
 root=$(native "$(git rev-parse --show-toplevel)")
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-cp "$root"/test/* "$work"
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
 
-jq --arg repository "$root" --arg baseline "$(git -C "$root" rev-parse HEAD)" \
-  --argjson packages "$(jq '.default | keys' "$root/versions/baseline.json")" \
-  '.registries = [{kind: "git", $repository, $baseline, $packages}]' \
-  "$root/test/vcpkg-configuration.json" >"$work/vcpkg-configuration.json"
+for path in "$root"/ports/*/; do
+  port=$(basename "$path")
+  echo "== $port ($triplet)"
+  if [ ! -d "$root/test/$port" ]; then
+    echo "error: test/$port is missing" >&2
+    exit 1
+  fi
+  work=$temp/$port
+  cp -R "$root/test/$port" "$work"
 
-cmake -S "$(native "$work")" -B "$(native "$work")/build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_TOOLCHAIN_FILE="$(native "$VCPKG_ROOT")/scripts/buildsystems/vcpkg.cmake" \
-  -DVCPKG_TARGET_TRIPLET="$triplet" "$@"
-cmake --build "$(native "$work")/build"
-[ "${RUN:-yes}" = yes ] || exit 0
+  jq -n --arg port "$port" '{dependencies: [$port]}' >"$work/vcpkg.json"
+  jq --arg repository "$root" --arg baseline "$(git -C "$root" rev-parse HEAD)" \
+    --argjson packages "$(jq '.default | keys' "$root/versions/baseline.json")" \
+    '.registries = [{kind: "git", $repository, $baseline, $packages}]' \
+    "$root/test/vcpkg-configuration.json" >"$work/vcpkg-configuration.json"
 
-# On macOS, the library reads the debug information from the .dSYM directory.
-if [ "$(uname)" = Darwin ]; then
-  dsymutil "$work/build/use-c" "$work/build/use-cpp"
-fi
-for program in use-c use-cpp; do
-  source=use.${program#use-}
-  output=$("$work/build/$program")
+  cmake -S "$(native "$work")" -B "$(native "$work")/build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_TOOLCHAIN_FILE="$(native "$VCPKG_ROOT")/scripts/buildsystems/vcpkg.cmake" \
+    -DVCPKG_TARGET_TRIPLET="$triplet" "$@"
+  cmake --build "$(native "$work")/build"
+
+  # On macOS, the debug information for backtraces is in the .dSYM directory.
+  if [ "$(uname)" = Darwin ]; then
+    dsymutil "$work/build/app"
+  fi
+  output=$("$work/build/app")
   echo "$output"
-  # The function, the file and a line
-  grep -Eq "in main.*[/\\]${source/./\\.}:[0-9]+" <<<"$output" || {
-    echo "error: $program does not find its own line" >&2
+  grep -Eq -f <(grep -v '^#' "$work/expected.txt" | sed '/^$/d') <<<"$output" || {
+    echo "error: the output does not match test/$port/expected.txt" >&2
     exit 1
   }
 done
