@@ -3,16 +3,15 @@
 [![Build](https://github.com/dirkjink/vcpkg-registry/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/vcpkg-registry/actions/workflows/build.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/vcpkg-registry/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/vcpkg-registry)
 
-A [vcpkg registry](https://learn.microsoft.com/vcpkg/concepts/registries) with the ports of
-[stacktrail](https://github.com/dirkjink/stacktrail), a library that prints the backtrace of a program with function
-names, files and lines.
+The central [vcpkg registry](https://learn.microsoft.com/vcpkg/concepts/registries) for the C and C++ libraries of
+[github.com/dirkjink](https://github.com/dirkjink). A project adds it once and can then install every port below.
 
-| Port | Contents |
-| --- | --- |
-| `libstacktrail` | the C library |
-| `libstacktrail-cpp` | the library for C++17 with the interface of `std::stacktrace`; installs `libstacktrail`, too |
+## Ports
 
-They support Linux, macOS, and Windows with MinGW. MSVC is not supported.
+| Port | Project | Contents | Systems |
+| --- | --- | --- | --- |
+| `libstacktrail` | [stacktrail](https://github.com/dirkjink/stacktrail) | C library that prints the backtrace of a program with function names, files and lines | Linux, macOS, Windows with MinGW |
+| `libstacktrail-cpp` | [stacktrail](https://github.com/dirkjink/stacktrail) | the same for C++17, with the interface of `std::stacktrace`; installs `libstacktrail`, too | Linux, macOS, Windows with MinGW |
 
 ## Use the ports
 
@@ -36,13 +35,14 @@ They support Linux, macOS, and Windows with MinGW. MSVC is not supported.
    }
    ```
 
-   The baselines are full commit hashes. This prints the newest one of this registry:
+   `packages` lists the ports that vcpkg takes from this registry; all others come from vcpkg itself. The baselines are
+   full commit hashes. This prints the newest one of this registry:
 
    ```sh
    git ls-remote https://github.com/dirkjink/vcpkg-registry.git refs/heads/main
    ```
 
-2. Add the port to the `dependencies` in `vcpkg.json`:
+2. Add the port to the `dependencies` in `vcpkg.json`, for example:
 
    ```json
    {
@@ -57,9 +57,10 @@ They support Linux, macOS, and Windows with MinGW. MSVC is not supported.
    target_link_libraries(app PRIVATE stacktrail::stacktrail)
    ```
 
-   For C++, it is the package `libstacktrail-cpp` and the target `stacktrail::stacktrail-cpp`.
+   For C++, it is the package `libstacktrail-cpp` and the target `stacktrail::stacktrail-cpp`. The
+   [usage guide of stacktrail](https://dirkjink.github.io/stacktrail/usage/) shows how to print backtraces.
 
-On Windows, choose a triplet for MinGW, because the default is the one for MSVC. With the compiler of MSYS2 in the
+A port for Windows with MinGW needs a triplet for it, because the default is the one for MSVC. With the compiler of MSYS2 in the
 `PATH`:
 
 ```sh
@@ -67,14 +68,20 @@ cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpk
   -DVCPKG_TARGET_TRIPLET=x64-mingw-dynamic -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
 ```
 
-The [usage guide of stacktrail](https://dirkjink.github.io/stacktrail/usage/) shows how to print backtraces.
+## Add a port
+
+1. Create `ports/<port>/` with `vcpkg.json` and `portfile.cmake`.
+2. Use the port in `test/`: add it to `vcpkg.json` and `CMakeLists.txt`, with a program that calls the library.
+   `.github/scripts/test-ports.sh` names the programs that it runs, and what they have to print.
+3. Add the port to the table above, and to `packages` in the example.
+4. Go on with step 2 of the next section.
 
 ## Update a port
 
-After a release of stacktrail:
+After a release of the library:
 
 1. Set the new version in `ports/<port>/vcpkg.json`, and `SHA512` in `portfile.cmake`. In `libstacktrail-cpp`, set `REF`
-   to the new tag, too. This prints the checksum:
+   to the new tag, too. This prints the checksum, here for stacktrail:
 
    ```sh
    curl -sL https://github.com/dirkjink/stacktrail/archive/v1.0.0.tar.gz | sha512sum
@@ -89,4 +96,5 @@ Both scripts need `VCPKG_ROOT`. Never change an entry in `versions/` that is on 
 
 ## License
 
-BSD-3-Clause, see [LICENSE](LICENSE). The libraries have [their own license](https://github.com/dirkjink/stacktrail/blob/master/LICENSE).
+BSD-3-Clause, see [LICENSE](LICENSE). It applies to this repository; each library has a license of its own, which
+its port names.
