@@ -1,0 +1,19 @@
+{
+  "name": "libstacktrail-cpp",
+  "version": "0.1.0",
+  "description": "C++17 library with the interface of std::stacktrace, built on libstacktrail",
+  "homepage": "https://github.com/dirkjink/stacktrail",
+  "license": "BSD-3-Clause",
+  "supports": "linux | osx | mingw",
+  "dependencies": [
+    "libstacktrail",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

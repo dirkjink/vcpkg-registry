@@ -1,0 +1,177 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Installs every port from this registry, as a user does, and runs a program
+# that uses it (.github/scripts/test-ports.sh).
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Weekly: a download can disappear, and the runners get new compilers.
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VCPKG_DISABLE_METRICS: 1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ports:
+    name: Ports (${{ matrix.triplet }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { triplet: x64-linux, runner: ubuntu-24.04 }
+          - { triplet: x64-linux-dynamic, runner: ubuntu-24.04 }
+          - { triplet: arm64-linux, runner: ubuntu-24.04-arm }
+    steps: &unix
+      # With the history: vcpkg reads the ports from the commits.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the version of vcpkg
+        id: vcpkg
+        run: echo "sha=$(jq -er '."default-registry".baseline' test/vcpkg-configuration.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out vcpkg
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ steps.vcpkg.outputs.sha }}
+          path: vcpkg
+          persist-credentials: false
+
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+
+      - name: Install Ninja
+        run: command -v ninja || { [ "$RUNNER_OS" = macOS ] && brew install ninja; } || .github/scripts/apt-install.sh ninja-build
+
+      - name: Install the ports and use them
+        run: VCPKG_ROOT="$GITHUB_WORKSPACE/vcpkg" .github/scripts/test-ports.sh ${{ matrix.triplet }}
+
+  # Not needed by "Build": GitHub often has no free macOS runner, and that must
+  # not hold up a change. Look at this job before a merge.
+  macos:
+    name: Ports (${{ matrix.triplet }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { triplet: arm64-osx, runner: macos-15 }
+    steps: *unix
+
+  windows:
+    name: Ports (${{ matrix.triplet }})
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        triplet: [x64-mingw-static, x64-mingw-dynamic]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the version of vcpkg
+        id: vcpkg
+        run: echo "sha=$(jq -er '."default-registry".baseline' test/vcpkg-configuration.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out vcpkg
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ steps.vcpkg.outputs.sha }}
+          path: vcpkg
+          persist-credentials: false
+
+      - name: Bootstrap vcpkg
+        shell: cmd
+        run: vcpkg\bootstrap-vcpkg.bat -disableMetrics
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          install: git
+          pacboy: gcc:p cmake:p ninja:p jq:p
+
+      # The host triplet, too: the default is the one for MSVC.
+      - name: Install the ports and use them
+        shell: msys2 {0}
+        run: |
+          git config --global --add safe.directory '*'
+          VCPKG_ROOT="$PWD/vcpkg" .github/scripts/test-ports.sh ${{ matrix.triplet }} -DVCPKG_HOST_TRIPLET=${{ matrix.triplet }}
+
+  check:
+    name: Versions, spelling and licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the version of vcpkg
+        id: vcpkg
+        run: echo "sha=$(jq -er '."default-registry".baseline' test/vcpkg-configuration.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out vcpkg
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ steps.vcpkg.outputs.sha }}
+          path: vcpkg
+          persist-credentials: false
+
+      - name: Check that versions/ fits the ports
+        run: |
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          VCPKG_ROOT="$GITHUB_WORKSPACE/vcpkg" .github/scripts/update-versions.sh
+          git diff --exit-code -- ports versions
+          test -z "$(git status --porcelain -- ports versions)"
+
+      - name: Check the spelling and the licenses
+        run: |
+          rm -rf vcpkg
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r .github/requirements.txt
+          "$RUNNER_TEMP/venv/bin/codespell"
+          "$RUNNER_TEMP/venv/bin/reuse" lint
+
+  # The required check
+  build:
+    name: Build
+    if: always()
+    needs: [ports, windows, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<<"$NEEDS"

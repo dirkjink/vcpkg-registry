@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+version: 2
+updates:
+  # The version of vcpkg that the ports are tested with
+  - package-ecosystem: vcpkg
+    directory: /test
+    schedule:
+      interval: weekly
+    ignore:
+      # Tags older than the baseline 0e54c56 of 2026-12-05. Dependabot takes a
+      # commit for older than any tag and would propose a step back.
+      - dependency-name: "https://github.com/microsoft/vcpkg"
+        versions: ["<= 2026.10.16"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly

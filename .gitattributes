@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# The version files name the Git tree of each port: it must be the same on
+# every system.
+* text=auto eol=lf

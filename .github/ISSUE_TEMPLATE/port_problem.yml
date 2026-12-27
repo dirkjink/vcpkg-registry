@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+name: Problem with a port
+description: A port cannot be installed or used
+labels: [bug]
+body:
+  - type: input
+    id: port
+    attributes:
+      label: Port, version and triplet
+      placeholder: libstacktrail 1.0.0, x64-linux
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: The complete output of vcpkg or CMake.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, compiler, and the output of "vcpkg version".
+    validations:
+      required: false

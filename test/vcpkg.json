@@ -1,0 +1,6 @@
+{
+  "dependencies": [
+    "libstacktrail",
+    "libstacktrail-cpp"
+  ]
+}
