@@ -1,8 +1,10 @@
 {
   "name": "libstacktrail-cpp",
   "version": "0.1.0",
+  "port-version": 1,
   "description": "C++17 library with the interface of std::stacktrace, built on libstacktrail",
   "homepage": "https://github.com/dirkjink/stacktrail",
+  "documentation": "https://dirkjink.github.io/stacktrail/usage/",
   "license": "BSD-3-Clause",
   "supports": "linux | osx | mingw",
   "dependencies": [

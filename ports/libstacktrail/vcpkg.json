@@ -1,8 +1,10 @@
 {
   "name": "libstacktrail",
   "version": "1.0.0",
+  "port-version": 1,
   "description": "C library that produces symbolic backtraces, a modernized fork of libbacktrace",
   "homepage": "https://github.com/dirkjink/stacktrail",
+  "documentation": "https://dirkjink.github.io/stacktrail/usage/",
   "license": "BSD-3-Clause",
   "supports": "linux | osx | mingw",
   "dependencies": [
