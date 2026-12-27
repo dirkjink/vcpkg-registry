@@ -1,6 +1,9 @@
 # vcpkg-registry
 
-[![Build](https://github.com/dirkjink/vcpkg-registry/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/vcpkg-registry/actions/workflows/build.yml)
+<!-- The build badge shows the required check "Build" on main, not the
+     workflow: a macOS job that gets no runner fails the workflow, but
+     "Build" does not depend on it (build.yml, job "macos"). -->
+[![Build](https://img.shields.io/github/check-runs/dirkjink/vcpkg-registry/main?nameFilter=Build&label=Build)](https://github.com/dirkjink/vcpkg-registry/actions/workflows/build.yml?query=branch%3Amain)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/vcpkg-registry/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/vcpkg-registry)
 
 The central [vcpkg registry](https://learn.microsoft.com/vcpkg/concepts/registries) for the C and C++ libraries of
