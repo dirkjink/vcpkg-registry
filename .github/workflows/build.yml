@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-# Installs every port from this registry, as a user does, and runs a program
-# that uses it (.github/scripts/test-ports.sh).
+# Installs every port from this registry, as a user does, and runs the project in
+# test/<port>/ with it (.github/scripts/test-ports.sh).
 
 name: Build
 
@@ -154,6 +154,9 @@ jobs:
           VCPKG_ROOT="$GITHUB_WORKSPACE/vcpkg" .github/scripts/update-versions.sh
           git diff --exit-code -- ports versions
           test -z "$(git status --porcelain -- ports versions)"
+
+      - name: Check that the table in README.md fits the ports
+        run: python3 .github/scripts/generate-docs.py --check
 
       - name: Check the spelling and the licenses
         run: |

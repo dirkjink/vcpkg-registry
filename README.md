@@ -11,60 +11,28 @@ The central [vcpkg registry](https://learn.microsoft.com/vcpkg/concepts/registri
 
 ## Ports
 
-| Port | Project | Contents | Systems |
+<!-- ports:begin, written by .github/scripts/generate-docs.py --readme -->
+
+| Port | Version | Contents | Systems |
 | --- | --- | --- | --- |
-| `libstacktrail` | [stacktrail](https://github.com/dirkjink/stacktrail) | C library that prints the backtrace of a program with function names, files and lines | Linux, macOS, Windows with MinGW |
-| `libstacktrail-cpp` | [stacktrail](https://github.com/dirkjink/stacktrail) | the same for C++17, with the interface of `std::stacktrace`; installs `libstacktrail`, too | Linux, macOS, Windows with MinGW |
+| [`libstacktrail`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail/) | 1.0.0#1 | C library that produces symbolic backtraces, a modernized fork of libbacktrace | Linux, macOS, Windows with MinGW |
+| [`libstacktrail-cpp`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail-cpp/) | 0.1.0#1 | C++17 library with the interface of std::stacktrace, built on libstacktrail | Linux, macOS, Windows with MinGW |
+
+<!-- ports:end -->
 
 ## Use the ports
 
-1. Add the registry to `vcpkg-configuration.json`, beside the `vcpkg.json` of your project:
+The [documentation](https://dirkjink.github.io/vcpkg-registry/) has the `vcpkg-configuration.json` to copy, with the
+newest commits as baselines, and a page for each port with an example. In short:
 
-   ```json
-   {
-     "default-registry": {
-       "kind": "git",
-       "repository": "https://github.com/microsoft/vcpkg",
-       "baseline": "<commit of vcpkg>"
-     },
-     "registries": [
-       {
-         "kind": "git",
-         "repository": "https://github.com/dirkjink/vcpkg-registry",
-         "baseline": "<commit of this registry>",
-         "packages": ["libstacktrail", "libstacktrail-cpp"]
-       }
-     ]
-   }
-   ```
+1. Copy [the configuration](https://dirkjink.github.io/vcpkg-registry/#set-up-the-registry) into your project.
+2. Add the port to the `dependencies` in `vcpkg.json`, for example `"libstacktrail"`.
+3. Link the library in `CMakeLists.txt`, as the page of the port shows.
 
-   `packages` lists the ports that vcpkg takes from this registry; all others come from vcpkg itself. The baselines are
-   full commit hashes. This prints the newest one of this registry:
+### Windows with MinGW
 
-   ```sh
-   git ls-remote https://github.com/dirkjink/vcpkg-registry.git refs/heads/main
-   ```
-
-2. Add the port to the `dependencies` in `vcpkg.json`, for example:
-
-   ```json
-   {
-     "dependencies": ["libstacktrail"]
-   }
-   ```
-
-3. Link the library in `CMakeLists.txt`:
-
-   ```cmake
-   find_package(libstacktrail CONFIG REQUIRED)
-   target_link_libraries(app PRIVATE stacktrail::stacktrail)
-   ```
-
-   For C++, it is the package `libstacktrail-cpp` and the target `stacktrail::stacktrail-cpp`. The
-   [usage guide of stacktrail](https://dirkjink.github.io/stacktrail/usage/) shows how to print backtraces.
-
-A port for Windows with MinGW needs a triplet for it, because the default is the one for MSVC. With the compiler of MSYS2 in the
-`PATH`:
+A port for Windows with MinGW needs a triplet for it, because the default is the one for MSVC. With the compiler of
+MSYS2 in the `PATH`:
 
 ```sh
 cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake \
@@ -73,11 +41,11 @@ cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpk
 
 ## Add a port
 
-1. Create `ports/<port>/` with `vcpkg.json` and `portfile.cmake`.
-2. Use the port in `test/`: add it to `vcpkg.json` and `CMakeLists.txt`, with a program that calls the library.
-   `.github/scripts/test-ports.sh` names the programs that it runs, and what they have to print.
-3. Add the port to the table above, and to `packages` in the example.
-4. Go on with step 2 of the next section.
+1. Create `ports/<port>/` with `vcpkg.json` and `portfile.cmake`. The documentation shows the fields `description`,
+   `homepage`, `documentation`, `license` and `supports`.
+2. Create `test/<port>/` with a small project that uses the port: `CMakeLists.txt`, `main.c` or `main.cpp` with the
+   program `app`, and `expected.txt` with what it prints. It is also the example in the documentation.
+3. Go on with step 2 of the next section.
 
 ## Update a port
 
@@ -93,9 +61,11 @@ After a release of the library:
    If only the port changes and not the library, raise `"port-version"` instead.
 2. Commit the ports. The version files name the Git tree of a port, so it has to be committed first.
 3. Run `.github/scripts/update-versions.sh` and commit `versions/`.
-4. Test with `.github/scripts/test-ports.sh x64-linux`.
+4. Run `.github/scripts/generate-docs.py --readme`, which updates the table above, and commit `README.md`.
+5. Test with `.github/scripts/test-ports.sh x64-linux`.
 
-Both scripts need `VCPKG_ROOT`. Never change an entry in `versions/` that is on `main`: programs refer to it.
+The scripts in steps 3 and 5 need `VCPKG_ROOT`. To see the documentation, run `.github/scripts/generate-docs.py` and
+`zensical serve`. Never change an entry in `versions/` that is on `main`: programs refer to it.
 
 ## License
 

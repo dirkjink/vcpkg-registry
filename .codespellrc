@@ -5,4 +5,4 @@
 [codespell]
 builtin = clear,rare,en-GB_to_en-US
 check-hidden = true
-skip = ./.git,./.idea,./vcpkg,./build,./vcpkg_installed
+skip = ./.git,./.idea,./vcpkg,./build,./vcpkg_installed,./docs,./site,./.cache
