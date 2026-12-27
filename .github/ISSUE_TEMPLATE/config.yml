@@ -4,9 +4,9 @@
 
 blank_issues_enabled: true
 contact_links:
-  - name: Problem with stacktrail itself
-    url: https://github.com/dirkjink/stacktrail/issues
-    about: Bugs of the libraries belong to their repository.
+  - name: Problem with a library itself
+    url: https://github.com/dirkjink?tab=repositories
+    about: Bugs of a library belong to its own repository.
   - name: Security vulnerability
     url: https://github.com/dirkjink/vcpkg-registry/security/advisories/new
     about: Please report security issues privately, not as a public issue.
