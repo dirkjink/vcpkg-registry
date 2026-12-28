@@ -15,8 +15,8 @@ The central [vcpkg registry](https://learn.microsoft.com/vcpkg/concepts/registri
 
 | Port | Version | Contents | Systems |
 | --- | --- | --- | --- |
-| [`libstacktrail`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail/) | 1.0.0#1 | C library that produces symbolic backtraces, a modernized fork of libbacktrace | Linux, macOS, Windows with MinGW |
-| [`libstacktrail-cpp`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail-cpp/) | 0.1.0#1 | C++17 library with the interface of std::stacktrace, built on libstacktrail | Linux, macOS, Windows with MinGW |
+| [`libstacktrail`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail/) | 1.1.0 | C library that produces symbolic backtraces, a modernized fork of libbacktrace | Linux, macOS, Windows with MinGW |
+| [`libstacktrail-cpp`](https://dirkjink.github.io/vcpkg-registry/ports/libstacktrail-cpp/) | 0.2.0 | C++17 library with the interface of std::stacktrace, built on libstacktrail | Linux, macOS, Windows with MinGW |
 
 <!-- ports:end -->
 
@@ -51,11 +51,12 @@ cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpk
 
 After a release of the library:
 
-1. Set the new version in `ports/<port>/vcpkg.json`, and `SHA512` in `portfile.cmake`. In `libstacktrail-cpp`, set `REF`
-   to the new tag, too. This prints the checksum, here for stacktrail:
+1. Set the new version in `ports/<port>/vcpkg.json`, and `SHA512` in `portfile.cmake`. In the ports of
+   stacktrail, set `REF` to the new tag, too: a release has a number of its own, which is not that of the libraries.
+   This prints the checksum, here for stacktrail:
 
    ```sh
-   curl -sL https://github.com/dirkjink/stacktrail/archive/v1.0.0.tar.gz | sha512sum
+   curl -sL https://github.com/dirkjink/stacktrail/archive/v1.2.0.tar.gz | sha512sum
    ```
 
    If only the port changes and not the library, raise `"port-version"` instead.
