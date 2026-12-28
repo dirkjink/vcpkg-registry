@@ -2,11 +2,13 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# The release of stacktrail that contains this version of libstacktrail. Its number
+# is another one.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dirkjink/stacktrail
-    REF "v${VERSION}"
-    SHA512 c38a144774683a6376aa65e7f4a2312449ddf284b54780b550969ad58b91a4bd7af2791ce8d40d643aa80b1a9e3b4aa30d8958303495d895687bc863d7b82f53
+    REF "v1.2.0"
+    SHA512 49e5d55881fac820378c3127cd64e9bdd9d9e339b9ad7dafc379ed4cab637562c5f4f7a4052ef0f2b360cf224b952ac2be266b1f616893ecbfcf2a8ba9ca22d7
     HEAD_REF master
 )
 

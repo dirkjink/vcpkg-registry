@@ -5,7 +5,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(app LANGUAGES CXX)
 
-find_package(libstacktrail-cpp 0.1 CONFIG REQUIRED)
+find_package(libstacktrail-cpp 0.2 CONFIG REQUIRED)
 
 add_executable(app main.cpp)
 target_compile_features(app PRIVATE cxx_std_17)
